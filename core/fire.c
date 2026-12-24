@@ -16,7 +16,7 @@ int W, H; float CELL;
 #define RAY 40
 float *arr; uint8_t *eff, *how; static int *par; static uint8_t *uni_r;
 int plan_dirty = 1;                                  /* set after editing the fuel layers by hand */
-int *touched, ntouched; float homes_in[EN_W * EN_H];
+int *touched, ntouched; static int *order; float homes_in[EN_W * EN_H];
 uint8_t *L_fuel, *L_alt, *L_part, *L_city; uint16_t *L_seg, *L_room; uint8_t *L_edge;
 float wxU[NSTEP], wxD[NSTEP], wxT[NSTEP], wxH[NSTEP];
 float headR[NSTEP][NFUEL], ecc[NSTEP][NFUEL], wux[NSTEP], wuy[NSTEP], pign[NSTEP];
@@ -54,7 +54,7 @@ static Ev pop(void) {
 
 void fire_alloc(int w, int h, float cell) {
   W = w; H = h; CELL = cell; plan_dirty = 1; size_t n = (size_t)w * h;
-  arr = malloc(n * 4); eff = malloc(n); how = calloc(n, 1); par = malloc(n * 4); uni_r = malloc(n); touched = malloc(n * 4); ntouched = 0;
+  arr = malloc(n * 4); eff = malloc(n); how = calloc(n, 1); par = malloc(n * 4); uni_r = malloc(n); touched = malloc(n * 4); order = malloc(n * 4); ntouched = 0;
   for (size_t i = 0; i < n; i++) arr[i] = NEVER;
   L_fuel = calloc(n, 1); L_alt = calloc(n, 1); L_part = calloc(n, 1); L_city = calloc(n, 1); L_edge = calloc(n, 1); L_seg = calloc(n, 2); L_room = calloc(n, 2);
   hcap = 2000000; hp = malloc((size_t)hcap * sizeof(Ev)); elog_cap = 400000; elog = malloc(elog_cap * sizeof(Ember));
@@ -253,13 +253,14 @@ void fire_run(const Params *p, const int *cells, int n, Result *R) {
   ntouched = 0; memset(R, 0, sizeof *R); R->first_inside = NEVER;
   slope_init(); hn = 0; lost = 0; nelog = 0; runseed = mix((uint32_t)p->seed * 104729u + 7u); belt_shelter = !((int)p->remove >> P_BELT & 1); no_lanes = (int)p->remove >> P_LANES & 1;
   for (int i = 0; i < n; i++) push(p->t0, (uint32_t)cells[i] | 0x80000000u);
+  int nb = 0;
   while (hn) {
     Ev e = pop(); if (e.t > p->t_end) break;
     int c = e.c & 0x7fffffff, spot = e.c >> 31; float t = e.t;
     if (how[c] & 1) continue;
     if (spot ? arr[c] <= t : arr[c] != t) continue;
     if (arr[c] >= NEVER) touched[ntouched++] = c;
-    arr[c] = t; how[c] |= 1 | (spot ? 2 : 0); if (spot) par[c] = c;
+    order[nb++] = c; arr[c] = t; how[c] |= 1 | (spot ? 2 : 0); if (spot) par[c] = c;
     int k = wstep(t), f = eff[c], x = c % W, y = c / W;
     if (spot && L_city[c] && t > p->t0) { R->starts_inside++;
       if (f == HOMES || f == GARDEN || f == SHIELD) R->starts_homes++; else if (f == FOREST) R->starts_bush++; else R->starts_grass++; }
@@ -299,8 +300,8 @@ void fire_run(const Params *p, const int *cells, int n, Result *R) {
       if (tn < arr[b] && tn < p->t_end) { if (arr[b] >= NEVER) touched[ntouched++] = b; arr[b] = tn; par[b] = from; push(tn, b); if (L_city[b] && !L_city[c]) R->crossed_contact++; }
     }
   }
-  int k = 0; for (int i = 0; i < ntouched; i++) { int c = touched[i]; if (how[c] & 1) touched[k++] = c; else arr[c] = NEVER, how[c] = 0; }
-  ntouched = k;
+  for (int i = 0; i < ntouched; i++) { int c = touched[i]; if (!(how[c] & 1)) arr[c] = NEVER, how[c] = 0; }
+  memcpy(touched, order, (size_t)nb * sizeof(int)); ntouched = nb;      /* leave the burnt cells in the order they burnt */
   R->overflow = lost;
 }
 

@@ -1,17 +1,31 @@
-"""Pack a recorded search for the page.   python3 tools/make_search.py results/attack_timber.csv [results/repair.json]"""
-import csv, json, sys, os
-R = list(csv.DictReader(open(sys.argv[1]))); f = lambda r: float(r['people'])
-s = [r for r in R if r['kind'] == 'search']; q = [r for r in R if r['kind'] == 'random']; fs = [r for r in R if r['kind'] == 'search_fresh']; fr = [r for r in R if r['kind'] == 'random_fresh']
-run = lambda L: [round(max(f(x) for x in L[:i + 1])) for i in range(len(L))]
+"""Pack the recorded search, the replays and their captions for the page. Numbers in the captions come from results/.   python3 tools/make_search.py"""
+import csv, json, os
+import numpy as np
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+R = list(csv.DictReader(open('results/attack_timber.csv'))); s = [r for r in R if r['kind'] == 'search']; q = [r for r in R if r['kind'] == 'random']; f = lambda r: float(r['people'])
+F = json.load(open('results/final.json')); rep = json.load(open('results/repair.json')); P = json.load(open('tools/places.json'))
+n = lambda v: f'{v:,.0f}' if v < 1000 else f'{round(v, -1):,.0f}'
+def place(x, y): X, Y = x * 5 - 6700, 5900 - y * 5; return min(P, key=lambda p: np.hypot(1372 + (P[p][1] - 144.963) * 8784 - X, 1950 + (P[p][0] + 37.814) * 11110 - Y))
 def best(L):
     o, b = [], 0
     for r in L: b = max(b, f(r)); o.append(round(b))
     return o
-w = max(fs, key=f); c = int(float(w['y'])) * 2680 + int(float(w['x']))
-P = dict(t0=(float(w['t0']) - 6) * 3600, wind=float(w['wind']), dir_a=float(w['dir_a']), dir_b=float(w['dir_b']), t_change=(float(w['t_change']) - 6) * 3600, temp=float(w['temp']), rh=float(w['rh']))
-words = json.load(open('tools/page_words.json')) if os.path.exists('tools/page_words.json') else {}
-rep = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else dict(cells=[], params={})
-o = dict(each=3, seconds=16, trace=[[round(float(r['x'])), round(float(r['y'])), round(f(r))] for r in s], best=best(s), randomBest=best(q),
-         worst=dict(cell=c, score=max(f(r) for r in s), fresh=f(w), params={**P, 'wall_fail': .1, 'fire_rated': 0, **words.get('worst_params', {})}, **{k: words.get('worst_' + k, '') for k in ('title', 'text', 'note')}),
-         repair=dict(cells=rep['cells'], params=rep.get('params', {}), **{k: words.get('repair_' + k, '') for k in ('title', 'text', 'note')}), **{k: words.get(k, '') for k in ('title', 'text', 'source')})
-json.dump(o, open('page/data/search.json', 'w'), separators=(',', ':')); print('search fresh', f(w), 'random fresh', max(map(f, fr)) if fr else None)
+w, l, rated, walls, again, can, rag = F['timber-worst'], F['timber-random'], F['rated-worst'], F['timber_walls-worst'], F['timber_walls-again'], F['canberra-worst'], F['rated-again']
+day = lambda d: dict(t0=(d['t0'] - 6) * 3600, wind=d['wind'], dir_a=d['dir_a'], dir_b=d['dir_b'], t_change=(d['t_change'] - 6) * 3600, temp=d['temp'], rh=d['rh'])
+here = place(w['x'], w['y']); each = 4
+o = dict(each=each, seconds=16, trace=[[round(float(r['x'])), round(float(r['y'])), round(f(r))] for r in s], best=best(s), randomBest=best(q),
+    title='The worst fire starts inside the walls',
+    text=f"Both searches ended up in ordinary blocks, not in the bush. The search picked one near {here}. On 100 new runs it burns the blocks of {n(w['people'])} people on average. The best random fire burns {n(l['people'])}.",
+    source=f"Recorded search. Each circle is one fire, tried {each} times; bigger circles burned more people's blocks. The replays run live. This search assumes the ordinary homes are timber, because the plan does not say what they are.",
+    rim=dict(cell=262 * 2680 + 590, params=dict(seed=5, t0=37800, wind=60, dir_a=315, dir_b=225, t_change=46800, wall_fail=.1, temp=45, rh=7, fire_rated=.5)),
+    worst=dict(cell=w['cell'], score=max(map(f, s)), params={**day(w), 'seed': w['seed'], 'wall_fail': .1, 'fire_rated': 0}, title='The plan as drawn, timber homes',
+        text=f"Average over 100 runs: {n(w['people'])} people live in the blocks that burn, 95% interval {n(w['lo'])} to {n(w['hi'])}.",
+        note=f"This run burns {n(w['seed_people'])}, the closest of the 100 to that average. Half the runs stay under {n(w['median'])} and one in ten passes {n(w['p90'])}. The plan does not say what ordinary homes are built from. If they burn like Canberra's did in 2003 the same fire averages {n(can['people'])}."),
+    options=[dict(id='rated', button='Same fire, fire-rated homes', cells=[], params=dict(fire_rated=.9), title='Fire-rated homes, no new walls',
+        text=f"The same fire now averages {n(rated['people'])} people, down from {n(w['people'])}.",
+        note=f"We sent the search back in against this city. The worst fire it found anywhere averages {n(rag['people'])}. The size of this effect rests on how the model lets fire pass between houses, which is its least certain part."),
+      dict(id='walls', button=f"Same fire, {rep['hectares']:.0f} ha of new green walls", cells=rep['cells'], params={}, cell=walls['cell'], title=f"{rep['hectares']:.0f} hectares of new green walls",
+        text=f"Ten strips were added where the search had hit hardest. The same fire averages {n(walls['people'])} people, down from {n(w['people'])}.",
+        note=f"The fix did not hold. Sent back in, the search found another block near {place(again['x'], again['y'])} that averages {n(again['people'])}. The strips would also take homes from about {n(rep['displaced'])} people.")])
+json.dump(o, open('page/data/search.json', 'w'), separators=(',', ':'))
+print(json.dumps({k: v for k, v in o.items() if k not in ('trace', 'best', 'randomBest')}, indent=1)[:3500])

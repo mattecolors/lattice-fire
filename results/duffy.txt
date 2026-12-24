@@ -1,0 +1,5 @@
+home cells burnt per km of edge 49.1
+50% of losses within 150 m (Duffy 145)
+80% of losses within 200 m (Duffy 238)
+90% of losses within 350 m (Duffy 305)
+95% of losses within 400 m (Duffy 340)
