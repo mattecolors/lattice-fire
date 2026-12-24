@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.pyc
+node_modules/
+data/room.u16
+data/draw.npz
+data/preview.png
