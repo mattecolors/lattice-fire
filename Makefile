@@ -23,7 +23,7 @@ build/%: tests/%.c $(CORE) $(HDR)
 
 test: build/analytic build/weather build/batch page/core.js
 	build/weather
-	build/analytic > results/analytic.csv
+	build/analytic > build/analytic.csv
 	node tests/same.mjs
 	python3 tests/figures_match.py
 

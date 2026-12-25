@@ -17,7 +17,8 @@ const src = readFileSync('core/batch.c', 'utf8'),
     src
       .match(new RegExp(k + '\\[\\] = \\{([^}]*)\\}'))[1]
       .replace(/"/g, '')
-      .split(','),
+      .split(',')
+      .map(s => s.trim()),
   P = names('PN'),
   R = names('RN')
 const fires = [
