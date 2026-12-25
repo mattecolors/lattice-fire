@@ -1,0 +1,12 @@
+fires at [(1588, 498, 2974), (2198, 1390, 1579), (1492, 774, 2063), (1936, 1074, 1644), (1934, 754, 1621), (1954, 1476, 1821)]
+[1, 1948, 744, 'EW', np.float64(4.8), np.float64(1890.5), np.float64(2974.3), np.float64(1578.6), np.float64(2062.9), np.float64(1643.7), np.float64(1262.1), np.float64(1821.1)] 97% of harm left
+[2, 1496, 784, 'NS', np.float64(18.5), np.float64(1690.7), np.float64(2974.3), np.float64(1578.6), np.float64(864.5), np.float64(1643.7), np.float64(1262.1), np.float64(1821.1)] 87% of harm left
+[3, 1596, 500, 'EW', np.float64(25.5), np.float64(1546.4), np.float64(2108.4), np.float64(1578.6), np.float64(864.5), np.float64(1643.7), np.float64(1262.1), np.float64(1821.1)] 79% of harm left
+[4, 1956, 1468, 'NS', np.float64(22.2), np.float64(1423.1), np.float64(2108.4), np.float64(1578.6), np.float64(864.5), np.float64(1643.7), np.float64(1262.1), np.float64(1081.3)] 73% of harm left
+[5, 1580, 492, 'EW', np.float64(8.5), np.float64(1378.9), np.float64(1843.0), np.float64(1578.6), np.float64(864.5), np.float64(1643.7), np.float64(1262.1), np.float64(1081.3)] 71% of harm left
+[6, 1936, 1088, 'NS', np.float64(30.2), np.float64(1240.7), np.float64(1843.0), np.float64(1578.6), np.float64(864.5), np.float64(814.4), np.float64(1262.1), np.float64(1081.3)] 64% of harm left
+[7, 1600, 500, 'NS', np.float64(23.8), np.float64(1132.9), np.float64(1196.2), np.float64(1578.6), np.float64(864.5), np.float64(814.4), np.float64(1262.1), np.float64(1081.3)] 58% of harm left
+[8, 1928, 768, 'NS', np.float64(30.0), np.float64(1018.9), np.float64(1196.2), np.float64(1578.6), np.float64(864.5), np.float64(814.4), np.float64(578.5), np.float64(1081.3)] 52% of harm left
+[9, 1932, 1072, 'EW', np.float64(25.0), np.float64(944.6), np.float64(1196.2), np.float64(1578.6), np.float64(864.5), np.float64(368.9), np.float64(578.5), np.float64(1081.3)] 48% of harm left
+[10, 1944, 1472, 'EW', np.float64(23.5), np.float64(891.5), np.float64(1196.2), np.float64(1578.6), np.float64(864.5), np.float64(368.9), np.float64(578.5), np.float64(762.4)] 46% of harm left
+hectares 212.0 people living there now 17233

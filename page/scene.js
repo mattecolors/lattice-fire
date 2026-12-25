@@ -206,7 +206,7 @@ export function createScene(canvas, city, tier = 'high') {
   { const mat = lambert(U, 'ground'); { const g = new THREE.PlaneGeometry(1340, 1180, EW - 1, EH - 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, ez[k] / 100 * VX); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; scene.add(m) }
     /* past the edge of the map the land is mirrored, only as a backdrop: nothing out there is simulated */
     const fold = (v, h) => h - Math.abs(h - Math.abs(v)); for (const [dx, dz] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) { const g = new THREE.PlaneGeometry(1340, 1180, 66, 58); g.rotateX(-Math.PI / 2); g.translate(dx * 1340, 0, dz * 1180); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, heightAt(fold(p.getX(k) + 670, 1340) - 670, fold(p.getZ(k) + 590, 1180) - 590)); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); scene.add(m) }
-    const under = new THREE.Mesh(new THREE.PlaneGeometry(4020, 3540).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1a1c10 })); under.position.y = -4; scene.add(under)
+    const under = new THREE.Mesh(new THREE.PlaneGeometry(4020, 3540).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x34351f })); under.position.y = -4; scene.add(under)
   }
 
   /* buildings: plain boxes by tile, and a finer version of the nearest few thousand */
