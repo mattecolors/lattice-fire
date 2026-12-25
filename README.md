@@ -2,6 +2,8 @@
 
 A wildfire and evacuation simulator for Lattice City, a planned city of 14 million people on the ground around Melbourne and Geelong. It runs in the browser in 3D. The same code runs thousands of fires in batch.
 
+**Try it: [mattecolors.github.io/lattice-fire](https://mattecolors.github.io/lattice-fire/)**
+
 **The walls stop a bushfire. A fire that starts in the suburbs is the harder problem, and how bad it gets depends on something the plan never says: what ordinary homes are built from.**
 
 ![The rim fire after the wind change](docs/still_change.jpg)

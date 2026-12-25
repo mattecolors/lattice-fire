@@ -1,6 +1,6 @@
 # The city plan is not covered by the MIT licence
 
-The Lattice City plan belongs to the Future City team that made it. That covers everything derived from it: `data/`, `page/data/layers1.png`, `layers2.png`, `lines.png`, `buildings.bin`, `ground.bin` and `pins.json`, and the pictures of the city in `docs/`.
+The Lattice City plan belongs to the Future City team that made it. That covers everything derived from it: `data/`, `page/preview.jpg`, `page/data/layers1.png`, `layers2.png`, `lines.png`, `buildings.bin`, `ground.bin` and `pins.json`, and the pictures of the city in `docs/`.
 
 The team has not chosen a licence for it yet. Until it does, ask them before reusing the plan or anything derived from it. The code works with any other city: see `docs/FORMAT.md`.
 
