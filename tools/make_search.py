@@ -24,7 +24,7 @@ o = dict(each=each, seconds=16, trace=[[round(float(r['x'])), round(float(r['y']
     options=[dict(id='rated', button='Same fire, fire-rated homes', cells=[], params=dict(fire_rated=.9), title='Fire-rated homes, no new walls',
         text=f"The same fire now averages {n(rated['people'])} people, down from {n(w['people'])}.",
         note=f"We sent both searches back in against this city. The worst fire they found anywhere averages {n(rag['people'])}. The size of this effect rests on how the model lets fire pass between houses, which is its least certain part."),
-      dict(id='walls', button=f"Same fire, {rep['hectares']:.0f} ha of new green walls", cells=rep['cells'], params={}, cell=walls['cell'], title=f"{rep['hectares']:.0f} hectares of new green walls",
+      dict(id='walls', button=f"Same fire, {rep['hectares']:.0f} ha of new green walls", cells=rep['cells'], lines=[dict(v=5, p=[[x, y - 16], [x, y + 15]] if d == 'NS' else [[x - 16, y], [x + 15, y]]) for x, y, d in rep['strips']], params={}, cell=walls['cell'], title=f"{rep['hectares']:.0f} hectares of new green walls",
         text=f"Ten strips of wet lawn, laid where the searches had hit hardest. The same fire averages {n(walls['people'])} people ({n(walls['lo'])} to {n(walls['hi'])}), against {n(w['people'])} before. That gap is within the noise.",
         note=f"The fix did not hold. Sent back in, the searches found another block near {place(wag['x'], wag['y'])} that averages {n(wag['people'])}. The strips would also take homes from about {n(rep['displaced'])} people.")])
 json.dump(o, open('page/data/search.json', 'w'), separators=(',', ':'))

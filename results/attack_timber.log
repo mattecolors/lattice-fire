@@ -1,7 +1,7 @@
-start 0 leader 3372 over 20 seeds at [1541.7, 442.2, 11.1, 63.3, 321.4, 205.4, 16.9, 46.0, 11.5]
-start 1 leader 3172 over 12 seeds at [1390.3, 752.7, 10.2, 52.1, 310.5, 230.0, 15.5, 36.9, 11.5]
-start 2 leader 2310 over 40 seeds at [1448.5, 724.5, 9.8, 50.1, 329.9, 192.4, 16.3, 44.4, 13.8]
+start 0 leader 3161 over 20 seeds at [1541.7, 442.2, 11.1, 63.3, 321.4, 205.4, 16.9, 46.0, 11.5]
+start 1 leader 3414 over 12 seeds at [1491.5, 773.9, 11.1, 61.7, 307.5, 219.2, 17.5, 46.4, 12.9]
+start 2 leader 2681 over 36 seeds at [1616.5, 463.3, 12.0, 53.4, 332.7, 224.8, 20.0, 45.1, 19.0]
 start 3 leader 2648 over 20 seeds at [754.9, 1246.7, 13.4, 58.0, 312.9, 219.1, 18.7, 36.3, 12.3]
 1728 fires x 4 seeds each way
-search best: 3511 people (2861 to 4229), median 2654, worst tenth above 7151, finalists on 60 seeds 4050 to 1617, at [1588.04, 498.17, 10.54, 58.11, 309.19, 213.3, 16.48, 43.31, 9.02]
-random best: 2950 people (2410 to 3540), median 2013, worst tenth above 6619, finalists on 60 seeds 3496 to 824, at [2198.5, 1390.5, 11.49, 62.75, 314.2, 203.95, 18.62, 38.32, 9.73]
+search best: 3149 people (2563 to 3801), median 2285, worst tenth above 6635, finalists on 60 seeds 3952 to 1977, at [1588.04, 498.17, 10.54, 58.11, 309.19, 213.3, 16.48, 43.31, 9.02]
+random best: 2872 people (2324 to 3459), median 1912, worst tenth above 6619, finalists on 60 seeds 3367 to 821, at [2198.5, 1390.5, 11.49, 62.75, 314.2, 203.95, 18.62, 38.32, 9.73]

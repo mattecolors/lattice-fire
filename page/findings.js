@@ -7,8 +7,8 @@ const hover = (e, t) => { e.addEventListener('pointermove', v => { tip.textConte
 
 /* dots with 95% intervals on a log scale */
 function dots(rows, { unit, lo, hi, w = 700 }) {
-  const lab = w < 480 ? 150 : 236, rh = 38, h = rows.length * rh + 40, X = v => lab + (w - lab - 62) * (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)), s = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': rows.map(r => `${r.name}: ${say(r.v[0])} ${unit}`).join('; ') })
-  for (let d = Math.ceil(Math.log10(lo)); d <= Math.log10(hi) + 1e-9; d++) { const x = X(10 ** d); s.append(el('line', { x1: x, x2: x, y1: 0, y2: h - 30, stroke: LINE }), el('text', { x, y: h - 12, 'text-anchor': 'middle', fill: SOFT, 'font-size': 13 }, nf.format(10 ** d))) }
+  const lab = w < 480 ? 186 : 236, rh = 38, h = rows.length * rh + 40, X = v => lab + (w - lab - 62) * (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)), s = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': rows.map(r => `${r.name}: ${say(r.v[0])} ${unit}`).join('; ') })
+  for (let d = Math.ceil(Math.log10(lo)); d <= Math.log10(hi) + 1e-9; d++) { const x = X(10 ** d); s.append(el('line', { x1: x, x2: x, y1: 0, y2: h - 30, stroke: LINE }), el('text', { x, y: h - 12, 'text-anchor': 'middle', fill: SOFT, 'font-size': 13 }, w < 480 && d % 2 ? '' : nf.format(10 ** d))) }
   rows.forEach((r, i) => { const y = i * rh + 18, c = r.hot ? FIRE : INK, g = el('g'); g.append(el('rect', { x: 0, y: y - rh / 2, width: w, height: rh, fill: 'transparent' }), el('text', { x: 0, y: y + 5, fill: INK, 'font-size': 15, 'font-weight': r.hot ? 700 : 400 }, r.name), el('line', { x1: X(r.v[1]), x2: X(r.v[2]), y1: y, y2: y, stroke: c, 'stroke-width': 2 }), el('circle', { cx: X(r.v[0]), cy: y, r: 6, fill: c, stroke: '#fff', 'stroke-width': 2 }), el('text', { x: X(r.v[2]) + 10, y: y + 5, fill: INK, 'font-size': 15, 'font-weight': 600 }, say(r.v[0]))); s.append(hover(g, `${r.name}: ${say(r.v[0])} ${unit}, 95% interval ${say(r.v[1])} to ${say(r.v[2])}, ${nf.format(r.n)} fires`)) })
   return s
 }
