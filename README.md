@@ -12,36 +12,36 @@ This is a student model. Do not use it for real fire or evacuation decisions.
 
 "People" always means people who live in blocks that burn, not deaths. Brackets are 95% intervals. A tenth of the green walls are dry and unmown unless it says otherwise.
 
-**Bushfires from outside.** @OUT_N@ random bad days, the same days for every layout:
+**Bushfires from outside.** 800 random bad days, the same days for every layout:
 
 | Layout | People per fire |
 |---|---|
-| Plan as drawn | @plan@ |
-| No farm belt | @no_farm_belt@ |
-| No rim stack (400 m of road, crops and wet lawn) | @no_rim_stack@ |
-| No 20 m lanes between blocks | @no_lanes@ |
-| No Shield Rim (300 m of concrete homes) | @no_shield@ |
-| No rim stack and no Shield Rim | @no_rim_no_shield@ |
-| No defences at all | @nothing@ |
+| Plan as drawn | 2.2 (1.1 to 3.4) |
+| No farm belt | 5.8 (3.8 to 7.9) |
+| No rim stack (400 m of road, crops and wet lawn) | 2.9 (1.5 to 4.7) |
+| No 20 m lanes between blocks | 37 (18 to 58) |
+| No Shield Rim (300 m of concrete homes) | 41 (29 to 55) |
+| No rim stack and no Shield Rim | 2,990 (2,760 to 3,220) |
+| No defences at all | 27,030 (25,000 to 28,970) |
 
 The Shield Rim does the most by itself. The rim stack looks idle until the Shield Rim is gone; then it is all that is left. Taking out the Fire Rivers or the bulkheads made no difference to bushfires that this could measure.
 
-**Fires that start on a random home block.** @IN_N@ fires each:
+**Fires that start on a random home block.** 4,000 fires each:
 
 | Ordinary homes | People per fire |
 |---|---|
-| Fire-rated | @rated_homes@ |
-| Like Canberra's in 2003 | @in_plan@ |
-| Timber, close together | @timber_homes@ |
-| Timber, without the 20 m lanes | @timber_no_lanes@ |
+| Fire-rated | 28 (27 to 29) |
+| Like Canberra's in 2003 | 117 (113 to 121) |
+| Timber, close together | 961 (925 to 998) |
+| Timber, without the 20 m lanes | 15,740 (15,310 to 16,150) |
 
 The 20 m lane is the narrowest wall in the plan and does the most inside the city.
 
-**Hunting for the worst fire.** A search tried @SEARCH_N@ fires, and as many random ones ran beside it. On 100 new runs each, the worst the search found scored @timber-worst@ and the worst random fire scored @timber-random@. The search did not beat guessing. Both ended on ordinary blocks inside the ring, far apart.
+**Hunting for the worst fire.** A search tried 6,912 fires, and as many random ones ran beside it. On 100 new runs each, the worst the search found scored 3,270 (2,770 to 3,840) and the worst random fire scored 2,950 (2,460 to 3,470). The search did not beat guessing. Both ended on ordinary blocks inside the ring, far apart.
 
-**Fixing it.** Ten new green walls, @HA@ hectares, cut the worst fire to @timber_walls-worst@. Then the search went back in and found another block at @timber_walls-again@. Fire-rated homes cut the same fire to @rated-worst@, and the worst either search could then find anywhere was @rated-again_random@. Homes like Canberra's in 2003 would give @canberra-worst@.
+**Fixing it.** Ten new green walls, 212 hectares, cut the worst fire to 1,450 (1,100 to 1,850). Then the search went back in and found another block at 2,640 (2,270 to 3,030). Fire-rated homes cut the same fire to 93 (81 to 107), and the worst either search could then find anywhere was 181 (173 to 189). Homes like Canberra's in 2003 would give 376 (331 to 423).
 
-**Warning time.** Over the six worst places found, timber homes, fires with no delay in the warning still catch @delay0@ people at home or in traffic. An hour's delay raises that to @delay60@.
+**Warning time.** Over the six worst places found, timber homes, fires with no delay in the warning still catch 354 (325 to 380) people at home or in traffic. An hour's delay raises that to 836 (772 to 901).
 
 ![What each defence is worth](docs/fig_defences.svg)
 
@@ -66,7 +66,7 @@ One C core: fire arrival times on 50 m cells, published Australian grass and for
 
 ## Limits
 
-* How fire passes from house to house, and across a lane, is the weakest part. Two of its numbers are guesses fitted to one suburb. @SENS@
+* How fire passes from house to house, and across a lane, is the weakest part. Two of its numbers are guesses fitted to one suburb. Halving or tripling the uncertain ember and house numbers never changed the order of the defences or of the kinds of home. It does move the sizes: if fire could never cross a 20 m lane, the timber figure would be 215; if it crossed four times as often, 7,400. The fire-rated figure stays between 27 and 31.
 * One wind for the whole map, no fire crews, 400 m terrain.
 * Homes inside a block are alike. Streets, traffic and people are averages over 800 m squares.
 * The search assumes timber homes, which is the bad case.

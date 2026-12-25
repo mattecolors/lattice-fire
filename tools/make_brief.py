@@ -48,6 +48,18 @@ inn = "".join(
     )
 )
 key = "".join(f"<li><b>{say(float(m['people'].replace(',', '')))}</b> people ({m['lo']} to {m['hi']}): {m['what']}." for m in marks)
+G = S["embers_all"]
+pct = lambda v: f"{v * 100:.0f}%"
+claims = "".join(
+    f"<li>{t}"
+    for t in (
+        f"<b>“Do embers get over the wall? Not tested.”</b> They do. On {pct(G['any'][0])} of bad days one crossed the ring road, and on {pct(G['started'][0])} one started a fire inside. {pct(G['beyond_700'])} of them flew over the whole 700 m rim.",
+        f"<b>“63% never leave the first room”</b> with a tenth of the walls failing. Here it is {pct(W['w10']['one_room'][0])} with homes like Canberra's and {pct(W['t10']['one_room'][0])} with timber. The slide's test burned the whole room every time; here most fires die at a lane before they reach a wall.",
+        f"<b>The Fire Rivers and bulkheads as the main compartments.</b> With the 20 m lanes in place, taking either out made no measurable difference to bushfires. The bulkheads do matter if homes are timber: {say(p(B, 'timber_no_bulkheads')[0])} people without them or the rivers, {say(p(B, 'timber_homes')[0])} with.",
+        f"<b>The Melton story, one house lost.</b> In {M['as_drawn']['n']} runs of that day, {pct(1 - M['as_drawn']['any_home'])} lost no home. The average was the blocks of {say(M['as_drawn']['people'])} people and the worst was {say(M['as_drawn']['max'])}.",
+        f"<b>The wind change as the dangerous moment.</b> Not for this city, in this model. Without it, losses from outside fires go from {say(S['change']['plan_change']['people'][0])} to {say(S['change']['plan_none']['people'][0])}. The change also brings cool, damp air.",
+    )
+)
 html = f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Lattice City fire test: findings for the team</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
 <style>@page{{size:A4;margin:15mm 16mm}}*{{box-sizing:border-box}}body{{font:400 9.6pt/1.42 Overpass,Helvetica,Arial,sans-serif;color:#161615;margin:0 auto;max-width:178mm}}
@@ -70,7 +82,7 @@ h1{{font-size:23pt;line-height:1.06;font-weight:800;letter-spacing:-.02em;margin
 <li><b>Make the first warning automatic.</b> Ten minutes of delay costs little. An hour costs {say(E['delay60']['caught'][0] - E['delay0']['caught'][0])} more people caught.
 <li><b>Do not spend land on more green walls yet.</b> Ten of them, {rep['hectares']:.0f} hectares and the homes of about {say(rep['displaced'])} people, cut the worst fire to {say(F['timber_walls-worst']['people'])}. Then the search found another block at {say(F['timber_walls-again']['people'])}.</ol>
 <h2>Claims in the slides that this does not support</h2>
-<ul>@CLAIMS@</ul>
+<ul>{claims}</ul>
 <h2>What the model cannot tell you</h2>
 <ul><li>How fire really passes between homes that have not been designed. That part is fitted to one suburb, Duffy in Canberra, 2003, and it is the biggest source of doubt in every number about fires inside the city.
 <li>What crews, sprinklers or neighbours would do. There are none, except the roof drenchers the plan puts on the Shield Rim.
