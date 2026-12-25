@@ -37,7 +37,7 @@ The Shield Rim does the most by itself. The rim stack looks idle until the Shiel
 
 The 20 m lane is the narrowest wall in the plan and does the most inside the city.
 
-**Hunting for the worst fire.** A search tried 6,912 fires, and as many random ones ran beside it. On 100 new runs each, the worst the search found scored 3,270 (2,770 to 3,840) and the worst random fire scored 2,950 (2,460 to 3,470). The search did not beat guessing. Both ended on ordinary blocks inside the ring, far apart.
+**Hunting for the worst fire.** A search tried 1,728 fires, four runs each, and as many random ones ran beside it. On 100 new runs each, the worst the search found scored 3,270 (2,770 to 3,840) and the worst random fire scored 2,950 (2,460 to 3,470). The search did not beat guessing. Both ended on ordinary blocks inside the ring, far apart.
 
 **Fixing it.** Ten new green walls, 212 hectares, cut the worst fire to 1,450 (1,100 to 1,850). Then the search went back in and found another block at 2,640 (2,270 to 3,030). Fire-rated homes cut the same fire to 93 (81 to 107), and the worst either search could then find anywhere was 181 (173 to 189). Homes like Canberra's in 2003 would give 376 (331 to 423).
 

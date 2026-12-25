@@ -571,7 +571,7 @@ function paintHunt() {
     best = upto.reduce((b, r) => (r[2] > b ? r[2] : b), 0)
   $('huntP').textContent =
     hunt && !hunt.done
-      ? `${nf.format(n * search.each)} of ${nf.format(TR.length * search.each)} fires tried. Worst so far burns the blocks of ${round(best)} people.`
+      ? `${nf.format(n)} of ${nf.format(TR.length)} fires tried. Worst so far burns the blocks of ${round(best)} people.`
       : search.text
   const c = $('trace'),
     w = c.clientWidth || 300,
@@ -593,7 +593,7 @@ function paintHunt() {
   g.stroke()
   g.font = '400 13px Overpass, Arial, sans-serif'
   g.fillStyle = '#5c5b58'
-  g.fillText(`${nf.format(TR.length * search.each)} fires`, 0, h - 3)
+  g.fillText(`${nf.format(TR.length)} fires`, 0, h - 3)
   for (const [arr, col, name] of [
     [search.randomBest, '#8d8b86', 'random'],
     [search.best, '#c4261a', 'search'],

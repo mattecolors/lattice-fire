@@ -32,7 +32,11 @@ const CUT = [
       [3.1, 6.5, 'The rim holds.<br>No home burns in this run.'],
     ],
   ],
-  ['map', 5.5, [[0.3, 5.5, `Then a search lit ${say(S.trace.length * S.each)} fires<br>to find the worst one.`]]],
+  [
+    'map',
+    5.5,
+    [[0.3, 5.5, `Then a search tried ${S.trace.length.toLocaleString('en-AU')} fires<br>to find the worst one.`]],
+  ],
   [
     'worst',
     6,
@@ -61,7 +65,7 @@ for (const [name, len, caps] of CUT) {
     from = '0:v'
   for (const [i, [a, b, text]] of caps.entries()) {
     await page.setContent(
-      `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700&display=swap"><body style="margin:0"><p style="position:absolute;left:72px;bottom:74px;margin:0;font:700 60px/1.16 Overpass;letter-spacing:-.012em;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.55)">${text}</p>`,
+      `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700&display=swap"><body style="margin:0;height:100vh;background:linear-gradient(to top,rgba(0,0,0,.52),rgba(0,0,0,0) 34%)"><p style="position:absolute;left:72px;bottom:74px;margin:0;font:700 60px/1.16 Overpass;letter-spacing:-.012em;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.75),0 0 4px rgba(0,0,0,.55)">${text}</p>`,
     )
     await page.evaluate(() => document.fonts.ready)
     const png = `${dir}/.cap_${name}${i}.png`
@@ -85,7 +89,11 @@ for (const [name, len, caps] of CUT) {
     '-c:v',
     'libx264',
     '-crf',
-    '18',
+    '20',
+    '-maxrate',
+    '16M',
+    '-bufsize',
+    '32M',
     '-preset',
     'medium',
     part,
