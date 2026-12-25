@@ -32,6 +32,7 @@ export function report(F, S) {
     ['As drawn', 'plan', 1],
     ['No farm belt', 'no_farm_belt'],
     ['No rim stack', 'no_rim_stack'],
+    ['No 20 m lanes', 'no_lanes'],
     ['No Shield Rim', 'no_shield'],
     ['No rim stack or Shield Rim', 'no_rim_no_shield'],
     ['No defences at all', 'nothing'],
@@ -51,8 +52,8 @@ export function report(F, S) {
     fig(
       'Which defence earns its place',
       [
-        `Each dot is the average over ${A.plan.n} random bushfires, the same fires for every layout. The Shield Rim matters most: take it out and losses go up ${Math.round(A.no_shield.ratio)} times. The 400 m rim stack in front of it changes little by itself. Take both out and losses go up ${say(A.no_rim_no_shield.ratio)} times, so the rim stack is the spare.`,
-        `The farm belt cuts losses to about ${pct(1 / A.no_farm_belt.ratio)} of what they would be. Removing the Fire Rivers or the bulkheads made no difference we could measure to bushfires from outside.`,
+        `Each dot is the average over ${A.plan.n} random bushfires, the same fires for every layout. The Shield Rim matters most: take it out and losses go up ${Math.round(A.no_shield.ratio)} times. The 400 m rim stack in front of it looks idle until then. Take both out and losses go up ${say(A.no_rim_no_shield.ratio)} times.`,
+        `The farm belt cuts losses to about ${pct(1 / A.no_farm_belt.ratio)} of what they would be. Taking out the Fire Rivers or the bulkheads made no difference this could measure.`,
       ],
       w => dots(r1, { unit, lo: 1, hi: 100000, w }),
       table(
@@ -63,7 +64,7 @@ export function report(F, S) {
     fig(
       'What the homes are built from',
       [
-        `Fires started on ${say(B.plan.n)} random home blocks. With homes that burn the way Canberra's did in 2003, a fire takes the blocks of ${say(B.plan.people[0])} people. With timber homes it takes ${say(B.timber_homes.people[0])}. The 20 m lanes between blocks do a lot of quiet work: without them the timber figure is ${say(B.timber_no_lanes.people[0])}.`,
+        `Fires started on ${say(B.plan.n)} random home blocks. With homes that burn the way Canberra's did in 2003, a fire takes the blocks of ${say(B.plan.people[0])} people. With timber homes it takes ${say(B.timber_homes.people[0])}. The 20 m lane is the narrowest wall in the plan and does the most in here: without it the timber figure is ${say(B.timber_no_lanes.people[0])}.`,
         `Letting 30% of the green walls dry out moved the Canberra figure from ${say(W.w0.people[0])} to ${say(W.w30.people[0])}.`,
       ],
       w => dots(r2, { unit, lo: 10, hi: 10000, w }),
@@ -75,7 +76,7 @@ export function report(F, S) {
     fig(
       'How long the warning can wait',
       [
-        `People caught at home or in traffic when their block burns, over the ten worst places the searches found, timber homes. Even with no delay the fire catches ${say(E.delay0.caught[0])} on average, because the first block goes before anyone has left. Waiting an hour raises that to ${say(E.delay60.caught[0])}.`,
+        `People caught at home or in traffic when their block burns, over the six worst places the searches found, timber homes. Even with no delay the fire catches ${say(E.delay0.caught[0])} on average, because the first block goes before anyone has left. Waiting an hour raises that to ${say(E.delay60.caught[0])}.`,
         `If everyone walks to the park in their own block, ${say(E.drive0.caught[0])} are caught. If everyone drives, ${say(E.drive1.caught[0])}. The difference is small next to the delay.`,
       ],
       w =>
@@ -114,7 +115,7 @@ export function report(F, S) {
   box(
     'Does it match anything real?',
     p(
-      'Kilmore East, 7 February 2009. Flame spread alone reaches Strathewen at 16:26; it was reported there at 16:20. With embers switched on the model is about an hour early and 30% too fast. Burnt area by midnight is about 121,000 ha, against more than 100,000 reported. Its farthest ember is typically 19 km; the real one was 35.',
+      'Kilmore East, 7 February 2009. Flame spread alone reaches Strathewen at 16:34; it was reported there at 16:20. With embers switched on the model gets there at 15:26, about an hour early. Burnt area by midnight is about 115,000 ha, against more than 100,000 reported. Its farthest ember is typically 19 km; the real one was 35.',
     ),
     p(
       'House losses near a forest edge fall away about as they did in Duffy, Canberra, in 2003: half within 150 m against 145, and 95% within 400 m against 340. The ember numbers were tuned to these cases, so this is a fit and not an independent test. The flame-spread equations were not tuned.',
@@ -132,7 +133,7 @@ export function report(F, S) {
   box(
     'How to read the picture',
     p(
-      'Fire, smoke, embers, traffic and people are all drawn from the simulation. Heights are drawn 2.5 times real. Small houses, trees and street details are filled in from the map. Land past the edge of the map is a mirror image and nothing there is simulated.',
+      'Fire, smoke, embers, traffic and people are all drawn from the simulation. Heights are drawn 2.5 times real, and flames are drawn bigger the further away you are. The dark smoke columns over burning buildings stand where the model has fire, but their size is for the eye. Small houses, trees and street details are filled in, and paddock fences are straightened. Land past the edge of the map is a mirror image and nothing there is simulated.',
     ),
     p(
       'City plan by the Future City team. This is a student model. Do not use it for real fire or evacuation decisions.',

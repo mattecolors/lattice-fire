@@ -191,29 +191,9 @@ S["melton"] = {
     for t, R in M.items()
 }
 json.dump(S, open("results/summary.json", "w"), indent=1)
-json.dump(
-    {
-        k: S[k]
-        for k in (
-            "ablation_outside",
-            "ablation_inside",
-            "walls_inside",
-            "walls_outside",
-            "change",
-            "sensitivity_inside",
-            "embers",
-            "embers_all",
-            "evac",
-            "evac_weakest",
-            "final",
-            "melton",
-        )
-        if k in S
-    },
-    open("page/data/findings.json", "w"),
-    separators=(",", ":"),
-    default=float,
-)
+PAGE = "ablation_outside ablation_inside walls_inside walls_outside change sensitivity_outside sensitivity_inside embers embers_all evac evac_weakest final melton".split()
+if all(k in S for k in PAGE):  # half a file would break the page
+    json.dump({k: S[k] for k in PAGE}, open("page/data/findings.json", "w"), separators=(",", ":"), default=float)
 
 # the same charts as the page, as SVG for the README and the brief
 say = lambda n: (
