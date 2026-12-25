@@ -78,7 +78,7 @@ One C core: fire arrival times on 50 m cells, published Australian grass and for
 ```
 cd page && python3 -m http.server        # then open http://localhost:8000
 make test                                # needs gcc, clang, node, python3 with numpy
-sh tools/run_all.sh                      # every result again, about two hours on two cores
+sh tools/run_all.sh                      # every result again, about two hours on two cores, needs scipy too
 ```
 
 `tools/figures.py` turns the CSVs in `results/` into the figures, `page/data/findings.json` and `docs/*.svg`. To try another city see [docs/FORMAT.md](docs/FORMAT.md).
