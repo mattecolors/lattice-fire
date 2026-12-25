@@ -1171,7 +1171,10 @@ let intro = false,
   huntDone = false,
   before = performance.now(),
   slow = 0,
+  drops = 0,
+  since = 0,
   scale = +query.get('res') || 1,
+  most = scale,
   clock = 0,
   fade = 1
 function resize() {
@@ -1293,7 +1296,14 @@ function loop(now) {
     slow = slow * 0.95 + dt * 1000 * 0.05
     if (clock > 4 && slow > 34 && scale > 0.5) {
       scale = Math.max(0.5, scale * 0.85)
-      slow = 20
+      if (++drops > 2) most = scale
+      slow = 24
+      since = clock
+      resize()
+    } else if (slow < 19 && scale < most && clock - since > 2.5) {
+      /* it was only a hitch while loading: take the sharpness back */
+      scale = Math.min(most, scale / 0.85)
+      since = clock
       resize()
     }
   }

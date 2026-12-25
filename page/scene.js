@@ -163,7 +163,8 @@ void ground() {
     col = canopy * (.55 + 1.05 * crown) * (.75 + .5 * A.y);
     col = mix(col, vec3(.20, .165, .10), smoothstep(.60, .85, A.y) * .45);
     float tr = abs(ns(c * .021 + .37).x - .5);
-    col = mix(col, vec3(.40, .32, .21), (1. - smoothstep(.0012, .0030 + px * .00004, tr)) * mid * .8);
+    float tw = fwidth(tr) * 1.5; /* a track thinner than a pixel fades out instead of breaking into dots */
+    col = mix(col, vec3(.40, .32, .21), (1. - smoothstep(.0012, .0030 + tw, tr)) * mid * .8 * smoothstep(1., .25, tw / .0042));
     if (f == 10) col = mix(col, dry * .75, smoothstep(.45, .6, D.y) * .55);
     gN.xz = (D.zw - .5) * 1.5 * mid + (B.zw - .5) * .8;
     bump = 1.;
