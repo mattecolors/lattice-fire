@@ -1311,8 +1311,7 @@ function endIntro() {
   startHunt()
 }
 $('skip').onclick = endIntro
-const facts = await (await fetch('data/findings.json')).json()
-$('readIn').append(report(facts, search))
+if (!film) $('readIn').append(report(await (await fetch('data/findings.json')).json(), search))
 syncUI()
 $('traceN').textContent = search.source
 resize()

@@ -98,15 +98,21 @@ export function report(F, S) {
   )
   const c = el('div', { class: 'cols' }),
     box = (t, ...k) => c.append(el('div', {}, h3(t), ...k)),
-    M = F.melton.as_drawn
+    M = F.melton.as_drawn,
+    G = F.embers_all
   box(
     "Against the plan's own claims",
-    p(`"Do embers get over the wall? Not tested." They do, rarely. ${F.embers_line}`),
+    p(
+      `"Do embers get over the wall? Not tested." They do. On ${pct(G.any[0])} of ${G.days} bad days an ember that could start a fire crossed the ring road, and on ${pct(G.started[0])} one did start a fire inside. The rim is 700 m deep and ${pct(G.beyond_700)} of them flew right over it; half came down more than ${(G.median_m / 1000).toFixed(1)} km in.`,
+    ),
     p(
       `"63% never leave the first room" with a tenth of the walls failing. In this model ${pct(W.w10.one_room[0])} stay in one room with Canberra-type homes and ${pct(W.t10.one_room[0])} with timber. Theirs burned the whole room every time; here a fire usually stops at a lane.`,
     ),
     p(
       `"One house lost" in the Melton story. Over 300 runs of that day, ${pct(1 - M.any_home)} lost no home at all. The average was the blocks of ${say(M.people)} people and the worst was ${say(M.max)}.`,
+    ),
+    p(
+      `The wind change is not the danger here that it was in 2009. Without it, losses from outside fires go from ${say(F.change.plan_change.people[0])} people to ${say(F.change.plan_none.people[0])}. The change turns the fire, but it also brings cool, damp air.`,
     ),
     p(
       `Refuge Courts hold 50,000 each. Clearing everyone within 5 km of one suburban fire means moving ${say(E.delay10.warned[0])} people, and on average ${say(E.delay10.courts)} courts filled up.`,
