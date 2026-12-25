@@ -10,12 +10,12 @@ def best(L):
     o, b = [], 0
     for r in L: b = max(b, f(r)); o.append(round(b))
     return o
-w, l, rated, walls, again, can, rag = F['timber-worst'], F['timber-random'], F['rated-worst'], F['timber_walls-worst'], F['timber_walls-again'], F['canberra-worst'], F['rated-again']
+w, l, rated, walls, again, can = F['timber-worst'], F['timber-random'], F['rated-worst'], F['timber_walls-worst'], F['timber_walls-again'], F['canberra-worst']; rag = max(F['rated-again'], F['rated-again_random'], key=lambda d: d['people']); wag = max(again, F['timber_walls-again_random'], key=lambda d: d['people'])
 day = lambda d: dict(t0=(d['t0'] - 6) * 3600, wind=d['wind'], dir_a=d['dir_a'], dir_b=d['dir_b'], t_change=(d['t_change'] - 6) * 3600, temp=d['temp'], rh=d['rh'])
 here = place(w['x'], w['y']); each = 4
 o = dict(each=each, seconds=16, trace=[[round(float(r['x'])), round(float(r['y'])), round(f(r))] for r in s], best=best(s), randomBest=best(q),
-    title='The worst fire starts inside the walls',
-    text=f"Both searches ended up in ordinary blocks, not in the bush. The search picked one near {here}. On 100 new runs it burns the blocks of {n(w['people'])} people on average. The best random fire burns {n(l['people'])}.",
+    title='The worst fires start inside the walls',
+    text=f"The search settled on an ordinary block near {here}. On 100 new runs it burns the blocks of {n(w['people'])} people on average. The best of the same number of random fires burns {n(l['people'])}, near {place(l['x'], l['y'])}. Searching did no better than guessing, which suggests many blocks are about this bad and there is no single weak spot.",
     source=f"Recorded search. Each circle is one fire, tried {each} times; bigger circles burned more people's blocks. The replays run live. This search assumes the ordinary homes are timber, because the plan does not say what they are.",
     rim=dict(cell=262 * 2680 + 590, params=dict(seed=5, t0=37800, wind=60, dir_a=315, dir_b=225, t_change=46800, wall_fail=.1, temp=45, rh=7, fire_rated=.5)),
     worst=dict(cell=w['cell'], score=max(map(f, s)), params={**day(w), 'seed': w['seed'], 'wall_fail': .1, 'fire_rated': 0}, title='The plan as drawn, timber homes',
@@ -23,9 +23,9 @@ o = dict(each=each, seconds=16, trace=[[round(float(r['x'])), round(float(r['y']
         note=f"This run burns {n(w['seed_people'])}, the closest of the 100 to that average. Half the runs stay under {n(w['median'])} and one in ten passes {n(w['p90'])}. The plan does not say what ordinary homes are built from. If they burn like Canberra's did in 2003 the same fire averages {n(can['people'])}."),
     options=[dict(id='rated', button='Same fire, fire-rated homes', cells=[], params=dict(fire_rated=.9), title='Fire-rated homes, no new walls',
         text=f"The same fire now averages {n(rated['people'])} people, down from {n(w['people'])}.",
-        note=f"We sent the search back in against this city. The worst fire it found anywhere averages {n(rag['people'])}. The size of this effect rests on how the model lets fire pass between houses, which is its least certain part."),
+        note=f"We sent both searches back in against this city. The worst fire they found anywhere averages {n(rag['people'])}. The size of this effect rests on how the model lets fire pass between houses, which is its least certain part."),
       dict(id='walls', button=f"Same fire, {rep['hectares']:.0f} ha of new green walls", cells=rep['cells'], params={}, cell=walls['cell'], title=f"{rep['hectares']:.0f} hectares of new green walls",
-        text=f"Ten strips were added where the search had hit hardest. The same fire averages {n(walls['people'])} people, down from {n(w['people'])}.",
-        note=f"The fix did not hold. Sent back in, the search found another block near {place(again['x'], again['y'])} that averages {n(again['people'])}. The strips would also take homes from about {n(rep['displaced'])} people.")])
+        text=f"Ten strips of wet lawn, laid where the searches had hit hardest. The same fire averages {n(walls['people'])} people ({n(walls['lo'])} to {n(walls['hi'])}), against {n(w['people'])} before. That gap is within the noise.",
+        note=f"The fix did not hold. Sent back in, the searches found another block near {place(wag['x'], wag['y'])} that averages {n(wag['people'])}. The strips would also take homes from about {n(rep['displaced'])} people.")])
 json.dump(o, open('page/data/search.json', 'w'), separators=(',', ':'))
 print(json.dumps({k: v for k, v in o.items() if k not in ('trace', 'best', 'randomBest')}, indent=1)[:3500])

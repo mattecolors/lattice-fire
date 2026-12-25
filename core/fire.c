@@ -78,7 +78,7 @@ void fire_defaults(Params *p) {
 void fire_weather(const Params *p) {
   for (int k = 0; k < NSTEP; k++) {
     float t = (k + .5f) * DTW, hr = 6 + t / 3600, U, D, T, R;
-    float warm = expf(-powf((hr - 15) / 5.2f, 2));
+    float off = (hr - 15) / 5.2f, warm = expf(-off * off);
     T = 24 + (p->temp - 24) * warm; R = p->rh + (45 - p->rh) * (1 - warm) * .8f;
     float ramp = (hr - 7) / 5; ramp = ramp < 0 ? 0 : ramp > 1 ? 1 : ramp;
     U = p->wind * (.55f + .45f * ramp); D = p->dir_a;

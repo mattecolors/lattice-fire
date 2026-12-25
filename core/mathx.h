@@ -23,6 +23,7 @@ static inline double x_sin(double x) {
 static inline double x_atan(double x) { double q = x * x, t = x, s = 0; for (int i = 0; i < 30; i++) { s += t / (2 * i + 1); t *= -q; } return s; }   /* |x| <= 0.5 only */
 #define expf(x) ((float)x_exp(x))
 #define logf(x) ((float)x_log(x))
+/* for a >= 0 only: a negative base gives 0 */
 #define powf(a, b) ((a) <= 0 ? 0.f : (float)x_exp((b) * x_log(a)))
 #define sinf(x) ((float)x_sin(x))
 #define cosf(x) ((float)x_sin((x) + 1.5707963267948966))

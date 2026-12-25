@@ -6,7 +6,7 @@ from attack import Pool, W, LIMITS
 rows = sorted((r for r in csv.DictReader(open(sys.argv[1])) if r['kind'] in ('search_fresh', 'random_fresh')), key=lambda r: -float(r['people'])); fires = []
 for r in rows:
     if all(np.hypot(float(r['x']) - float(q['x']), float(r['y']) - float(q['y'])) > 80 for q in fires): fires.append(r)
-fires = fires[:10]; pool = Pool('wall_fail=.1/fire_rated=0'); seeds = range(800001, 800031); L = []; key = []
+fires = fires[:10]; pool = Pool('wall_fail=.1/fire_rated=0'); seeds = range(800001, 800021); L = []; key = []
 def add(tag, kv):
     for i, r in enumerate(fires):
         a = {n: float(r[n]) for n, _, _ in LIMITS}; a['t0'] = (a['t0'] - 6) * 3600; a['t_change'] = (a['t_change'] - 6) * 3600; a['evac'] = 1; a.update(kv)

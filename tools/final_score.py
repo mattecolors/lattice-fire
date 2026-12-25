@@ -1,13 +1,14 @@
-"""Score the fires the searches chose, once, on ember seeds that nothing else in this project has used (910001 to 910100).
+"""Score the fires the searches chose, once, on ember seeds that nothing else in this project has used (920001 to 920100).
 
 The core, the city layers, the repair and all the searches were finished and committed before this was first run, and
-nothing was changed after. Writes results/final.csv (every run) and results/final.json.
+nothing was changed after. (An earlier scoring on seeds 910001 to 910100 was thrown away with all its searches: the
+mornings were running at the afternoon's peak temperature. See the git history.) Writes results/final.csv (every run) and results/final.json.
 """
 import csv, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from attack import Pool, ROOT, W, H, LIMITS
-os.chdir(ROOT); SEEDS = range(910001, 910101); fuel = np.fromfile('data/fuel.u8', np.uint8); burns = np.isin(fuel, (2, 3, 4, 6, 7, 8, 10, 11, 12)); walls = json.load(open('results/repair.json'))['cells']
+os.chdir(ROOT); SEEDS = range(920001, 920101); fuel = np.fromfile('data/fuel.u8', np.uint8); burns = np.isin(fuel, (2, 3, 4, 6, 7, 8, 10, 11, 12)); walls = json.load(open('results/repair.json'))['cells']
 def pick(f, k): return next(r for r in csv.DictReader(open(f'results/{f}.csv')) if r['kind'] == k + '_final')
 def line(tag, r, s, blocked=()):
     x, y = int(float(r['x'])), int(float(r['y'])); c = y * W + x
