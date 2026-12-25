@@ -42,7 +42,7 @@ const CUT = [
     6,
     [
       [0.3, 2.6, 'It starts inside the wall,<br>on an ordinary block.'],
-      [2.8, 6, `If homes are timber, the blocks of<br>${say(F['timber-worst'].people)} people burn, on average.`],
+      [2.8, 6, `With timber homes, it burns the blocks<br>where ${say(F['timber-worst'].people)} people live.`],
     ],
   ],
   ['rated', 4, [[0.2, 4, `Same fire, fire-rated homes:<br>${say(F['rated-worst'].people)} people.`]]],

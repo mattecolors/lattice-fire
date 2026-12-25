@@ -777,7 +777,7 @@ export function createScene(canvas, city, tier = 'high') {
       uHazeCol: v3(0.6, 0.5, 0.4),
       uCool: v3(0.3, 0.35, 0.4),
       uWind: { value: new THREE.Vector2(1, 0) },
-      uHaze: { value: 1 },
+      uHaze: { value: 1.5 },
       uFk: { value: 1 },
     }
 
@@ -1368,7 +1368,7 @@ export function createScene(canvas, city, tier = 'high') {
   scene.add(flameM)
 
   /* smoke columns over burning buildings. Where and when they stand is the model's; their size and shape are for the eye, because the model's smoke grid is 1 km coarse */
-  const PUFF = 11,
+  const PUFF = Q.detail ? 18 : 9,
     plG = new THREE.InstancedBufferGeometry()
   plG.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3))
   plG.setIndex([0, 1, 2, 0, 2, 3])
@@ -1384,8 +1384,22 @@ export function createScene(canvas, city, tier = 'high') {
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,
       blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec4 a; attribute float b; uniform vec2 uWind; uniform float uClock; varying vec2 u; varying vec3 k; varying vec3 vP; void main(){ float t = fract(uClock * .05 + a.w), sz = mix(.16, 1.9, pow(t, .8)); vec3 c = a.xyz + vec3(uWind.x, 0., uWind.y) * (pow(t, 1.25) * 11.) + vec3(0., 3.6 * (1. - exp(-2.4 * t)), 0.); c.xz += vec2(sin(a.w * 60.), cos(a.w * 47.)) * t * .9; u = position.xy; float d = length(cameraPosition - c); k = vec3(t, a.w, b * smoothstep(0., .06, t) * pow(1. - t, 1.4) * smoothstep(1., 4., d)); vec4 p = viewMatrix * vec4(c, 1.); p.xy += position.xy * sz; vP = c; gl_Position = projectionMatrix * p; }`,
-      fragmentShader: `uniform sampler2D tNoise; uniform vec3 uSunCol, uSky, uHazeCol; uniform float uClock, uDay, uDusk, uFk; varying vec2 u; varying vec3 k; varying vec3 vP; void main(){ float r = dot(u, u); if (r > 1.) discard; float n = texture2D(tNoise, u * .16 + k.y * 9. + uClock * .004).x, n2 = texture2D(tNoise, u * .45 + k.y * 5.).y; float al = k.z * smoothstep(1., .1, r + (n - .5) * 1.1 + (n2 - .5) * .6) * .62; float lit = .5 + .5 * u.y; vec3 c = mix(vec3(.035, .030, .027), vec3(.12, .105, .095), k.x * .7 + .3 * n) * (uSky * 1.1 + uSunCol * .22 * lit) + vec3(1., .33, .05) * uFk * .16 * pow(max(0., 1. - k.x * 5.), 2.) * (1. - .5 * lit); gl_FragColor = vec4(c * al, al); }`,
+      vertexShader: `attribute vec4 a; attribute float b; uniform vec2 uWind; uniform vec3 uSun; uniform float uClock; varying vec2 u; varying vec3 k, vS; void main(){ float t = fract(uClock * .045 + a.w), id = fract(a.w * 7.31), sz = mix(.14, 2.0, pow(t, .8)) * (.75 + .6 * id); vec3 c = a.xyz + vec3(uWind.x, 0., uWind.y) * (pow(t, 1.35) * 10.5) + vec3(0., 6.2 * (1. - exp(-1.9 * t)), 0.); c += vec3(sin(a.w * 60.), .55 * sin(a.w * 83.), cos(a.w * 47.)) * t * 1.15; float r = a.w * 40. + t * (id - .5) * 2.4, co = cos(r), si = sin(r); u = position.xy; float d = length(cameraPosition - c); k = vec3(t, a.w, b * smoothstep(0., .11, t) * pow(1. - t, 1.35) * smoothstep(1., 4., d)); vec4 p = viewMatrix * vec4(c, 1.); p.xy += position.xy * sz; vS = mat3(viewMatrix) * uSun; gl_Position = projectionMatrix * p; }`,
+      fragmentShader: `uniform sampler2D tNoise; uniform vec3 uSunCol, uSky; uniform float uClock, uFk; varying vec2 u; varying vec3 k, vS;
+float body(vec2 q) { return texture2D(tNoise, q * .17 + k.y * 9. + uClock * .004).x * .62 + texture2D(tNoise, q * .47 + k.y * 5. - uClock * .003).y * .38; }
+void main(){
+  float r = dot(u, u), n = body(u);
+  float a0 = 1. - r + (n - .5) * 2.1;
+  if (r > 1. || a0 < 0.) discard;
+  /* each puff is shaded as a lumpy ball, so the column reads as billows and not as a stain */
+  vec2 g = vec2(body(u + vec2(.16, 0.)) - n, body(u + vec2(0., .16)) - n) / .16;
+  vec3 m = normalize(vec3(u * .75 - g * 1.5, sqrt(max(0., 1. - r)) + .22));
+  float sun = pow(clamp(.42 + .58 * dot(m, vS), 0., 1.), 1.6), rim = pow(clamp(-vS.z, 0., 1.), 2.) * pow(r, 1.5) * .8;
+  float al = k.z * smoothstep(0., .62, a0) * smoothstep(1., .62, r) * .74, age = smoothstep(.0, .55, k.x);
+  vec3 soot = mix(vec3(.020, .019, .020), vec3(.112, .110, .112), age * .8 + .2 * n);
+  vec3 c = soot * (uSky * (.7 + .5 * m.y) + uSunCol * (sun * .62 + rim * .35)) + vec3(1., .33, .05) * uFk * .20 * pow(max(0., 1. - k.x * 4.5), 2.) * (1. - .6 * max(m.y, 0.));
+  gl_FragColor = vec4(c * al, al);
+}`,
     }),
   )
   plM.frustumCulled = false

@@ -88,9 +88,9 @@ for (const name of names) {
           k = Math.min(1, q / sc.cut[i][0]),
           v = {}
         for (const n in shot.a) v[n] = mix(shot.a[n], shot.b[n], soft(k))
-        F.S.t = Math.min(64800, mix(shot.t[0], shot.t[1], k))
         F.S.playing = false
-        F.step(dt)
+        F.step(dt) /* moves the page's own shots along, so the time and camera of this one go in after it */
+        F.S.t = Math.min(64800, mix(shot.t[0], shot.t[1], k))
         F.jump(v)
         F.view.setTime(F.S.t)
       }

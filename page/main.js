@@ -499,18 +499,19 @@ function direct(R) {
   if (n) ((blaze.x /= n), (blaze.z /= n))
   else Object.assign(blaze, P)
   const down = ((p.dir_a + 180) * Math.PI) / 180,
+    /* low and side-on to the wind, so the smoke leans across the picture and the towers give it a scale */
     list = [
       {
         s: 7,
-        t: [p.t0, mid],
-        a: { ...P, d: r * 3.6 * m, az: down + 0.55, tilt: 0.27, up: 1 },
-        b: { ...blaze, d: 15 * m, az: down + 0.85, tilt: 0.33, up: 0.6 },
+        t: [Math.max(p.t0, mid - 2700), mid + 300],
+        a: { ...blaze, d: Math.max(25, r * 2.7) * m, az: down - 1.2, tilt: 0.3, up: 0.8 },
+        b: { ...blaze, d: Math.max(14.5, r * 1.6) * m, az: down - 0.92, tilt: 0.23, up: 0.8 },
       },
       {
         s: 8,
-        t: [mid, late + 600],
-        a: { ...blaze, d: 13 * m, az: down + 2.5, tilt: 0.36, up: 0.7 },
-        b: { ...P, d: r * 2.6 * m, az: down + 3.0, tilt: 0.28, up: 0.4 },
+        t: [mid + 300, Math.max(mid + 1800, (mid + late) / 2)],
+        a: { ...blaze, d: Math.max(13, r * 1.45) * m, az: down + 0.78, tilt: 0.2, up: 0.8 },
+        b: { ...P, d: Math.max(19, r * 2.1) * m, az: down + 1.12, tilt: 0.25, up: 0.6 },
       },
     ]
   if (late > ch - 600)
