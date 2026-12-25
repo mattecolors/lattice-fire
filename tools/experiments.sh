@@ -17,7 +17,7 @@ two walls_outside.csv random w0:wall_fail=0 w5:wall_fail=.05 w10:wall_fail=.1 w2
 # 4. the wind change
 two change.csv random plan_change:$F plan_none:$F/t_change=90000 bare_change:remove=510 bare_none:remove=510/t_change=90000
 # 1. embers past each kind of rim
-fresh results/embers.csv || { $B data embers 0 $H $F > /tmp/lf_a.csv & $B data embers $H $N $F > /tmp/lf_b.csv; wait; sed 1d /tmp/lf_b.csv >> /tmp/lf_a.csv; mv /tmp/lf_a.csv results/embers.csv; }
+fresh results/embers.csv || { $B data embers 0 $H $F > /tmp/lf_a.csv & $B data embers $H $N $F > /tmp/lf_b.csv; wait; { echo day,source_fuel,rim,past_m,flew_m,hit,started; cat /tmp/lf_a.csv /tmp/lf_b.csv | grep '^[0-9]'; } > results/embers.csv; }
 # 6. sensitivity: does the ranking of the defences survive the least certain numbers?
 M=$((N * 2 / 5)); keep=$N; N=$M; H=$((N / 2)); set --
 for s in emberN_third:ember_n=.333 emberN_triple:ember_n=3 emberD_half:ember_d=.5 emberD_double:ember_d=2 catch_half:house_catch=.05 catch_triple:house_catch=.3 throw_half:house_embers=.25 throw_triple:house_embers=1.5 jump_none:lane_jump=0 jump_quad:lane_jump=.2; do t=${s%%:*}; v=${s#*:}

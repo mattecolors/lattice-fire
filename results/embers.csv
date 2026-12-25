@@ -1,4 +1,3 @@
-tag,seed_id,cell,t0,t_end,wind,dir_a,dir_b,t_change,temp,rh,wall_fail,remove,ember_n,ember_d,house_catch,house_embers,fire_rated,warn_km,warn_delay,drive,depart_min,lane_cap,shield_catch,lane_jump,evac,burnt_ha,burnt_city_ha,homes_ha,shield_ha,people_burnt,embers,embers_inside,starts_inside,first_inside,crossed_contact,starts_homes,starts_bush,starts_grass,rooms_hit,farthest_ember,warned,caught_home,caught_road,reached,walked,still_moving,clear95,courts_full,worst_node,worst_node_caught,overflow,edge_cells
 day,source_fuel,rim,past_m,flew_m,hit,started
 1,-1,1,0,0,623,0
 1,-1,2,0,0,358,0
@@ -508,7 +507,6 @@ day,source_fuel,rim,past_m,flew_m,hit,started
 396,-1,2,0,0,1537,0
 397,-1,2,0,0,951,0
 397,-1,4,0,0,23,0
-day,source_fuel,rim,past_m,flew_m,hit,started
 400,-1,1,0,0,2530,0
 401,-1,2,0,0,1458,0
 402,-1,2,0,0,1592,0
