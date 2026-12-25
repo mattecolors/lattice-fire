@@ -260,13 +260,14 @@ if B:
             )
         ],
         10,
-        10000,
+        100000,
     )
 if E:
     ds = [0, 10, 20, 30, 45, 60, 90, 120]
     V = [E[f"delay{d}"]["caught"] for d in ds]
-    top = 10 ** np.floor(np.log10(max(v[2] for v in V)))
-    top = float(np.ceil(max(v[2] for v in V) / top * 2) / 2 * top)
+    most = max(v[2] for v in V)
+    step = 10 ** np.floor(np.log10(most / 4))
+    top = 4 * step * next(k for k in (1, 2, 4, 5, 10) if 4 * k * step >= most)
     w, h = 760, 360
     X = lambda d: 64 + 640 * d / 120
     Y = lambda v: 296 - 250 * v / top

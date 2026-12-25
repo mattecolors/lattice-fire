@@ -66,7 +66,7 @@ One C core: fire arrival times on 50 m cells, published Australian grass and for
 
 ## Limits
 
-* How fire passes from house to house, and across a lane, is the weakest part. Two of its numbers are guesses fitted to one suburb. Halving or tripling the uncertain ember and house numbers never changed the order of the defences or of the kinds of home. It does move the sizes: if fire could never cross a 20 m lane, the timber figure would be 215; if it crossed four times as often, 7,400. The fire-rated figure stays between 27 and 31.
+* How fire passes from house to house, and across a lane, is the weakest part. Two of its numbers are guesses fitted to one suburb. Moving the uncertain ember and house numbers two to three times either way never changed the order of the defences or of the kinds of home. It does move the sizes: if fire could never cross a 20 m lane, the timber figure would be 215; if it crossed four times as often, 7,400. The fire-rated figure stays between 27 and 31.
 * One wind for the whole map, no fire crews, 400 m terrain.
 * Homes inside a block are alike. Streets, traffic and people are averages over 800 m squares.
 * The search assumes timber homes, which is the bad case.

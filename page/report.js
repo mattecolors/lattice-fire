@@ -5,8 +5,8 @@ const p = (...t) => el('p', {}, ...t),
   pct = v => `${Math.round(v * 100)}%`,
   iv = v => `${say(v[0])} (${say(v[1])} to ${say(v[2])})`
 const nice = v => {
-  const p = 10 ** Math.floor(Math.log10(v))
-  return (Math.ceil((v / p) * 2) / 2) * p
+  const p = 10 ** Math.floor(Math.log10(v / 4))
+  return 4 * p * [1, 2, 4, 5, 10].find(k => 4 * k * p >= v)
 }
 const fig = (title, words, chart, tab) => {
   const f = el('figure', {}, el('div', {}, h3(title), ...words.map(w => p(w)), tab), el('div', { class: 'plot' })),
@@ -67,7 +67,7 @@ export function report(F, S) {
         `Fires started on ${say(B.plan.n)} random home blocks. With homes that burn the way Canberra's did in 2003, a fire takes the blocks of ${say(B.plan.people[0])} people. With timber homes it takes ${say(B.timber_homes.people[0])}. The 20 m lane is the narrowest wall in the plan and does the most in here: without it the timber figure is ${say(B.timber_no_lanes.people[0])}.`,
         `Letting 30% of the green walls dry out moved the Canberra figure from ${say(W.w0.people[0])} to ${say(W.w30.people[0])}.`,
       ],
-      w => dots(r2, { unit, lo: 10, hi: 10000, w }),
+      w => dots(r2, { unit, lo: 10, hi: 100000, w }),
       table(
         ['Homes', unit, '95% interval'],
         r2.map(r => [r.name, say(r.v[0]), `${say(r.v[1])} to ${say(r.v[2])}`]),
@@ -77,7 +77,7 @@ export function report(F, S) {
       'How long the warning can wait',
       [
         `People caught at home or in traffic when their block burns, over the six worst places the searches found, timber homes. Even with no delay the fire catches ${say(E.delay0.caught[0])} on average, because the first block goes before anyone has left. Waiting an hour raises that to ${say(E.delay60.caught[0])}.`,
-        `If everyone walks to the park in their own block, ${say(E.drive0.caught[0])} are caught. If everyone drives, ${say(E.drive1.caught[0])}. The difference is small next to the delay.`,
+        `If everyone walks to the park in their own block, ${say(E.drive0.caught[0])} are caught. If everyone drives, ${say(E.drive1.caught[0])}, and about ${Math.round(E.drive1.courts)} Refuge Courts fill up.`,
       ],
       w =>
         lines([{ name: 'caught', hot: 1, pts: ds.map(d => [d, E['delay' + d].caught]) }], {
@@ -115,7 +115,7 @@ export function report(F, S) {
       `The wind change is not the danger here that it was in 2009. Without it, losses from outside fires go from ${say(F.change.plan_change.people[0])} people to ${say(F.change.plan_none.people[0])}. The change turns the fire, but it also brings cool, damp air.`,
     ),
     p(
-      `Refuge Courts hold 50,000 each. Clearing everyone within 5 km of one suburban fire means moving ${say(E.delay10.warned[0])} people, and on average ${say(E.delay10.courts)} courts filled up.`,
+      `"Can everyone leave? A rule." Clearing everyone within 5 km of one suburban fire means moving about ${say(E.delay10.warned[0])} people. With half of them walking, the exits cope and the Refuge Courts, 50,000 places each, almost never fill.`,
     ),
   )
   box(
@@ -130,7 +130,7 @@ export function report(F, S) {
   box(
     'Where it is weakest',
     p(
-      'How fire passes from house to house, and across a 20 m lane, is a guess fitted to one suburb. Making homes catch embers three times as easily, or throw three times as many, changes the numbers but not the order of the results.',
+      `How fire passes from house to house, and across a 20 m lane, is a guess fitted to one suburb. Moving the uncertain numbers two to three times either way never changed the order of the results. It does change the sizes: if fire could never cross a lane, timber homes would lose ${say(F.sensitivity_inside['jump_none-timber'].people[0])} people's blocks per fire, and if it crossed four times as often, ${say(F.sensitivity_inside['jump_quad-timber'].people[0])}. Fire-rated homes barely move.`,
     ),
     p(
       'The wind is the same everywhere. There are no fire crews. Terrain is 400 m coarse. Homes are not told apart. Streets, traffic and people are averages on an 800 m grid.',
