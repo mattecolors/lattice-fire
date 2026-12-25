@@ -797,6 +797,77 @@ function brush(e) {
   S.dirty = true
   view.tEff.needsUpdate = true
 }
+/* on a phone the menu lies over the map: swipe it down for the whole map, up to get it back */
+const small = () => innerWidth <= 820,
+  PEEK = 65
+function fold(shut) {
+  $('side').classList.toggle('shut', shut)
+  document.body.classList.toggle('shut', shut)
+  $('grip').setAttribute('aria-expanded', !shut)
+  $('grip').setAttribute('aria-label', shut ? 'Show the menu' : 'Hide the menu')
+}
+const folded = () => $('side').classList.contains('shut')
+$('grip').onclick = () => fold(!folded())
+/* scrolling the menu with a finger that lands on a slider must not move the slider */
+for (const r of document.querySelectorAll('#side input[type=range]')) {
+  let was = null
+  r.addEventListener('pointerdown', e => (was = e.pointerType === 'touch' ? r.value : null), true)
+  r.addEventListener('pointercancel', () => {
+    if (was === null || r.value === was) return
+    r.value = was
+    r.dispatchEvent(new Event('input'))
+  })
+}
+{
+  const side = $('side')
+  let pull = null
+  side.addEventListener(
+    'touchstart',
+    e => {
+      if (!small() || e.touches.length > 1 || e.target.matches('input')) return (pull = null)
+      const t = e.touches[0]
+      pull = { x: t.clientX, y: t.clientY, at: e.timeStamp, last: t.clientY, v: 0, on: false, list: e.target.closest('section') }
+    },
+    { passive: true },
+  )
+  side.addEventListener(
+    'touchmove',
+    e => {
+      if (!pull) return
+      const t = e.touches[0],
+        dx = t.clientX - pull.x,
+        dy = t.clientY - pull.y,
+        most = side.offsetHeight - PEEK
+      if (!pull.on) {
+        if (Math.hypot(dx, dy) < 7) return
+        /* sideways, or a list that still has somewhere to scroll: not ours */
+        if (Math.abs(dx) > Math.abs(dy) || (pull.list && (dy < 0 || pull.list.scrollTop > 0))) return (pull = null)
+        pull.on = true
+        side.classList.add('pull')
+      }
+      e.preventDefault()
+      pull.v = mix(pull.v, (t.clientY - pull.last) / Math.max(1, e.timeStamp - pull.at), 0.6)
+      pull.last = t.clientY
+      pull.at = e.timeStamp
+      pull.to = clamp((folded() ? most : 0) + dy, 0, most)
+      side.style.transform = `translateY(${pull.to}px)`
+    },
+    { passive: false },
+  )
+  const drop = e => {
+    if (pull?.on) {
+      e.cancelable && e.preventDefault()
+      const flick = e.timeStamp - pull.at < 90 && Math.abs(pull.v) > 0.35
+      const shut = flick ? pull.v > 0 : pull.to > (side.offsetHeight - PEEK) / 2
+      side.classList.remove('pull')
+      side.style.transform = ''
+      fold(shut)
+    }
+    pull = null
+  }
+  side.addEventListener('touchend', drop)
+  side.addEventListener('touchcancel', drop)
+}
 const TABS = ['hunt', 'light', 'plan', 'read']
 function tab(m) {
   if (m === 'read') {
@@ -815,16 +886,13 @@ function tab(m) {
     if (k !== 'read') $(k).hidden = k !== m
   })
   $('c').classList.toggle('aim', m === 'light' || S.tool != null)
-  $('side').classList.remove('shut')
-  document.body.classList.remove('shut')
+  fold(false)
   if (m === 'hunt' && $('trace').style.display !== 'none') paintHunt()
 }
 TABS.forEach((k, i) => {
   $('t-' + k).onclick = () => {
-    if (phone && S.mode === k && k !== 'read') {
-      $('side').classList.toggle('shut')
-      document.body.classList.toggle('shut')
-    } else tab(k)
+    if (small() && S.mode === k && k !== 'read') fold(!folded())
+    else tab(k)
   }
   $('t-' + k).onkeydown = e => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
@@ -850,6 +918,8 @@ addEventListener('keydown', e => {
 const C = $('c'),
   pts = new Map()
 let moved = 0,
+  slop = 5,
+  tapped = null,
   pinch = null
 const take = () => {
   if (shots) {
@@ -862,7 +932,8 @@ C.addEventListener('contextmenu', e => e.preventDefault())
 C.addEventListener('pointerdown', e => {
   C.setPointerCapture(e.pointerId)
   pts.set(e.pointerId, [e.clientX, e.clientY])
-  moved = 0
+  moved = pts.size > 1 ? 99 : 0
+  slop = e.pointerType === 'touch' ? 12 : 5 /* a finger is never quite still */
   last = null
   C.focus({ preventScroll: true })
   if (intro) return endIntro()
@@ -879,7 +950,7 @@ C.addEventListener('pointermove', e => {
     dy = e.clientY - p[1]
   moved += Math.abs(dx) + Math.abs(dy)
   pts.set(e.pointerId, [e.clientX, e.clientY])
-  if (moved < 5) return
+  if (moved < slop) return
   if (pts.size === 2) {
     take()
     const [a, b] = [...pts.values()],
@@ -910,8 +981,20 @@ C.addEventListener('pointermove', e => {
 const up = e => {
   const had = pts.delete(e.pointerId)
   C.classList.remove('drag')
-  if (!had || moved >= 5 || e.type === 'pointercancel' || pts.size) return
+  if (!had || moved >= slop || e.type === 'pointercancel' || pts.size) return
   if (S.mode === 'light' && e.button === 0) {
+    /* one finger also moves the map, so a fire takes two taps */
+    if (e.pointerType === 'touch') {
+      const was = tapped
+      clearTimeout(was?.wait)
+      if (!was || e.timeStamp - was.at > 400 || Math.hypot(e.clientX - was.x, e.clientY - was.y) > 40) {
+        const at = { clientX: e.clientX, clientY: e.clientY }
+        tapped = { at: e.timeStamp, x: e.clientX, y: e.clientY, wait: setTimeout(() => hint(at, 'Double tap to start a fire here.'), 420) }
+        return
+      }
+      tapped = null
+      $('tip').hidden = true
+    }
     const c = view.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
     if (!c) return
     const i = c[1] * W + c[0],
@@ -1272,7 +1355,7 @@ function clear(dt) {
     wide = innerWidth > 820,
     side = $('side'),
     x = on && wide ? 176 : 0,
-    y = !on ? 0 : wide ? 66 : 52 + (side.classList.contains('shut') ? 24 : side.offsetHeight / 2),
+    y = !on ? 0 : wide ? 66 : 52 + (folded() ? PEEK : side.offsetHeight) / 2,
     k = quiet ? 1 : Math.min(1, dt * 4)
   off.x += (x - off.x) * k
   off.y += (y - off.y) * k
@@ -1318,10 +1401,10 @@ function endIntro() {
   $('sub').textContent = 'A student model. Not for real fire or evacuation decisions.'
   shots = null
   tab('hunt')
-  if (phone) ($('side').classList.add('shut'), $('side').classList.remove('shut'))
   startHunt()
 }
 $('skip').onclick = endIntro
+if (matchMedia('(pointer:coarse)').matches) $('how').textContent = 'Double tap'
 if (!film) $('readIn').append(report(await (await fetch('data/findings.json')).json(), search))
 syncUI()
 $('traceN').textContent = search.source
