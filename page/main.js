@@ -19,7 +19,8 @@ const S = { params: { seed: 1, t0: 28800, wind: 58, dir_a: 315, dir_b: 225, t_ch
 
 /* ---------- camera: heavy, critically damped */
 const cam = { x: 0, z: 0, d: 700, az: -.5, tilt: .5 }, want = { ...cam }, vel = { x: 0, z: 0, d: 0, az: 0, tilt: 0 }
-function place() { const c = view.cam, h = view.heightAt(cam.x, cam.z), lx = Math.sin(cam.az), lz = -Math.cos(cam.az), x = cam.x - lx * cam.d * Math.cos(cam.tilt), z = cam.z - lz * cam.d * Math.cos(cam.tilt); const y = Math.max(h + cam.d * Math.sin(cam.tilt), view.heightAt(x, z) + (shots && cam.low || .35)); c.position.set(x, y, z); c.lookAt(cam.x, h + (cam.up || 0), cam.z) }
+const LOWEST = 3.75   // 150 m in the drawn height
+function place() { const c = view.cam, h = view.heightAt(cam.x, cam.z), lx = Math.sin(cam.az), lz = -Math.cos(cam.az), x = cam.x - lx * cam.d * Math.cos(cam.tilt), z = cam.z - lz * cam.d * Math.cos(cam.tilt); const y = Math.max(h + cam.d * Math.sin(cam.tilt), view.heightAt(x, z) + LOWEST); c.position.set(x, y, z); c.lookAt(cam.x, h + (cam.up || 0), cam.z) }
 function settle(dt, stiff = 3.2) { for (const k in vel) { let e = want[k] - cam[k]; if (k === 'az') e = Math.atan2(Math.sin(e), Math.cos(e)); const a = stiff * stiff * e - 2 * stiff * vel[k]; vel[k] += a * dt; cam[k] += vel[k] * dt } }
 const jump = v => { Object.assign(want, v); Object.assign(cam, v); for (const k in vel) vel[k] = 0 }
 const fit = () => (innerWidth > 820 ? 1 : 1.55)
@@ -84,20 +85,20 @@ function stage(R) {
 /* each shot: real seconds, model time from and to, camera from and to */
 function direct(R) {
   const p = S.params, m = fit(), ch = Math.min(p.t_change, 60000), T = R.touched, A = R.arr, inside = city.city[S.cell]
-  if (!inside) { const g = stage(R), a = g.az, P = { x: g.hx, z: g.hz }, arr = clamp(g.arrive, p.t0 + 2400, 60000), sx = Math.sin(a + 1.25), sz = -Math.cos(a + 1.25), mid = { x: (g.ix + P.x) / 2, z: (g.iz + P.z) / 2 }
-    return [{ s: 7, t: [arr - 1800, arr + 200], a: { ...P, d: 56 * m, az: a - .62, tilt: .21, up: 3 }, b: { ...P, d: 42 * m, az: a - .50, tilt: .18, up: 3 } },
-      { s: 7, t: [arr + 200, Math.max(arr + 1800, ch - 600)], a: { x: P.x + sx * 6, z: P.z + sz * 6, d: 30 * m, az: a - 1.15, tilt: .15, up: 2 }, b: { x: P.x, z: P.z, d: 27 * m, az: a - .95, tilt: .13, up: 2 } },
-      { s: 9, t: [ch - 900, Math.max(ch, arr) + 5400], a: { ...mid, d: clamp(g.d * 2.1, 110, 420) * m, az: .75, tilt: .52, up: 0 }, b: { ...mid, d: clamp(g.d * 1.8, 95, 380) * m, az: .58, tilt: .44, up: 0 } }] }
+  /* from the south-west, so that the smoke leans away from the camera before the change and after it */
+  if (!inside) { const g = stage(R), P = { x: g.hx, z: g.hz }, arr = clamp(g.arrive, p.t0 + 2400, 60000), mid = { x: (g.ix + P.x) / 2, z: (g.iz + P.z) / 2 }, size = clamp(g.d, 45, 220) * m, turn = Math.max(ch, arr)
+    return [{ s: 6, t: [arr - 2100, arr + 900], a: { ...mid, d: size * 1.95, az: .80, tilt: .56, up: 0 }, b: { ...mid, d: size * 1.6, az: .66, tilt: .50, up: 0 } },
+      { s: 6, t: [arr + 600, Math.max(arr + 1800, ch - 900)], a: { ...P, d: 62 * m, az: .92, tilt: .62, up: 0 }, b: { ...P, d: 46 * m, az: .74, tilt: .54, up: 0 } },
+      { s: 8, t: [turn - 600, turn + 4500], a: { ...mid, d: size * 1.7, az: .54, tilt: .50, up: 0 }, b: { ...mid, d: size * 1.35, az: .38, tilt: .43, up: 0 } },
+{ s: 8, t: [turn + 3600, Math.min(64800, turn + 6000)], a: { ...P, d: size * .95, az: -.62, tilt: .34, up: 0 }, b: { ...P, d: size * 1.5, az: -.86, tilt: .38, up: 0 } }] }
   let x = 0, z = 0, r = 0; for (const c of T) { const [a, b] = cellToWorld(c % W, c / W | 0); x += a; z += b } x /= T.length || 1; z /= T.length || 1; for (const c of T) { const [a, b] = cellToWorld(c % W, c / W | 0); r = Math.max(r, Math.min(40, Math.hypot(a - x, b - z))) } r = Math.max(9, r)
   /* follow the fire while it is alive, then come back to the block after dark */
   const q = f => A[T[Math.min(T.length - 1, T.length * f | 0)]] || p.t0, mid = q(.45), late = Math.max(q(.95), mid + 1800), P = { x, z }, blaze = { x: 0, z: 0 }; let n = 0; for (const c of T) if (A[c] < mid + 900 && A[c] > mid - 2400) { const [a, b] = cellToWorld(c % W, c / W | 0); blaze.x += a; blaze.z += b; n++ } if (n) blaze.x /= n, blaze.z /= n; else Object.assign(blaze, P)
   const down = (p.dir_a + 180) * Math.PI / 180, list = [
-    { s: 7, t: [p.t0, mid], a: { ...P, d: r * 3.6 * m, az: down + .55, tilt: .27, up: 1 }, b: { ...blaze, d: 13 * m, az: down + .85, tilt: .20, up: .6 } },
-    { s: 8, t: [mid, late + 600], a: { ...blaze, d: 9 * m, az: down + 2.5, tilt: .17, up: .7 }, b: { ...P, d: r * 2.6 * m, az: down + 3.0, tilt: .28, up: .4 } }]
+    { s: 7, t: [p.t0, mid], a: { ...P, d: r * 3.6 * m, az: down + .55, tilt: .27, up: 1 }, b: { ...blaze, d: 15 * m, az: down + .85, tilt: .33, up: .6 } },
+    { s: 8, t: [mid, late + 600], a: { ...blaze, d: 13 * m, az: down + 2.5, tilt: .36, up: .7 }, b: { ...P, d: r * 2.6 * m, az: down + 3.0, tilt: .28, up: .4 } }]
   if (late > ch - 600) list.push({ s: 7, t: [ch - 1500, Math.min(ch + 7200, 56000)], a: { ...P, d: r * 4.4 * m, az: .45, tilt: .46, up: 0 }, b: { ...P, d: r * 3.6 * m, az: .28, tilt: .40, up: 0 } })
-  const k = clamp((p.t0 + 9000) / 600 | 0, 0, 170), best = city.pins.courts.map(([a, b]) => { const [u, v] = cellToWorld(a, b), q = (b / 16 | 0) * 168 + (a / 16 | 0); return [R.safe ? R.safe[k * 24864 + q] / (30 + Math.hypot(u - x, v - z)) : 0, u, v] }).sort((a, b) => b[0] - a[0])[0]
-  const face = Math.atan2(x - best[1], -(z - best[2])); if (R.safe && best[0] > 0) list.splice(2, 0, { s: 6, t: [mid, late], a: { x: best[1], z: best[2], d: .9, az: face - .12, tilt: .07, up: .22, low: .07 }, b: { x: best[1], z: best[2], d: 1.0, az: face + .12, tilt: .10, up: .24, low: .07 } })
-  list.push({ s: 8, t: [Math.max(47400, late), 52800], a: { ...P, d: r * 1.7 * m, az: down - .4, tilt: .44, up: 0 }, b: { ...P, d: r * 2.5 * m, az: down - .75, tilt: .40, up: 0 } }); return list
+  list.push({ s: 8, t: [Math.max(47400, late), 51300], a: { ...P, d: r * 1.7 * m, az: down - .4, tilt: .44, up: 0 }, b: { ...P, d: r * 2.5 * m, az: down - .75, tilt: .40, up: 0 } }); return list
 }
 const roll = (list, end) => { shots = list.map(s => ({ ...s, t: [Math.min(s.t[0], 64700), Math.min(64800, Math.max(s.t[1], s.t[0] + 600))] })); shotT = 0; onEnd = end; play(true); S.follow = false }
 
@@ -194,5 +195,5 @@ function endIntro() { if (!intro) return; intro = false; document.body.classList
 const facts = await (await fetch('data/findings.json')).json(); $('readIn').append(report(facts, search)); syncUI(); $('traceN').textContent = search.source
 resize(); await run({ cell: search.rim.cell, params: { ...search.rim.params, evac: 1 } }); syncUI(); bar(1)
 if (film) window.film = { S, view, cam, want, step, draw, run, worst, startHunt, direct, roll, edits, setClock: f => { clock0 = f }, cellToWorld, search, city, place, setFade: v => { fade = v }, hunt: () => hunt, jump, front }
-else if (quiet) { intro = true; endIntro(); hunt.from -= 999 } else { intro = true; roll(direct(S.R).slice(0, 2), endIntro) }
+else if (quiet) { intro = true; endIntro(); hunt.from -= 999 } else { intro = true; roll([direct(S.R)[0], direct(S.R)[2]], endIntro) }
 place(); draw(); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 1000); if (!film) requestAnimationFrame(loop)
