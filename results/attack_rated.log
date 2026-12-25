@@ -2,3 +2,6 @@ start 0 leader 68 over 32 seeds at [1921.1, 1494.3, 15.9, 58.5, 321.4, 239.9, 20
 start 1 leader 79 over 40 seeds at [1405.5, 729.5, 11.4, 63.0, 317.2, 220.5, 14.5, 41.5, 13.7]
 start 2 leader 134 over 16 seeds at [1454.5, 454.4, 13.8, 48.9, 323.7, 207.7, 20.0, 36.0, 20.0]
 start 3 leader 89 over 16 seeds at [815.0, 807.4, 11.5, 60.9, 299.3, 195.4, 18.9, 44.6, 14.9]
+1728 fires x 4 seeds each way
+search best: 107 people (97 to 118), median 104, worst tenth above 173, finalists on 60 seeds 117 to 47, at [1421.16, 465.02, 11.87, 52.55, 292.0, 228.43, 19.25, 41.05, 12.91]
+random best: 179 people (172 to 186), median 175, worst tenth above 232, finalists on 60 seeds 182 to 42, at [1481.5, 2208.5, 10.78, 46.66, 333.22, 242.24, 19.54, 42.24, 16.67]

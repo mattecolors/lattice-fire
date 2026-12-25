@@ -28,6 +28,8 @@ if os.path.exists('results/embers.csv'):
     for k in K:
         e = emb[k]; past = np.array([int(r['past_m']) for r in e]); lit = [r for r in e if r['started'] == '1']; days = len(reach[k])
         if days: S['embers'][K[k]] = dict(days_reached=days, embers=len(e), median_past_m=float(np.median(past)) if len(e) else None, p90_past_m=float(np.percentile(past, 90)) if len(e) else None, max_past_m=int(past.max()) if len(e) else None, beyond_700=float((past >= 700).mean()) if len(e) else None, days_with_start=len({r['day'] for r in lit} ), starts=len(lit), starts_beyond_700=sum(int(r['past_m']) >= 700 for r in lit))
+    E = [r for r in rows('embers.csv') if r['source_fuel'] != '-1']; days = 800; past = np.array([int(r['past_m']) for r in E]); lit = [r for r in E if r['started'] == '1']; d = np.zeros(days); d[[int(x) % days for x in {r['day'] for r in E}]] = 1; f = np.zeros(days); f[[int(x) % days for x in {r['day'] for r in lit}]] = 1
+    S['embers_all'] = dict(days=days, embers=len(E), any=ci(d), started=ci(f), starts=len(lit), median_m=float(np.median(past)), p90_m=float(np.percentile(past, 90)), max_m=int(past.max()), beyond_700=float((past >= 700).mean()), starts_beyond_700=float(np.mean([int(r['past_m']) >= 700 for r in lit])))
 def attack(f):
     if not os.path.exists(f'results/{f}.csv'): return None
     R = rows(f + '.csv'); o = {}
@@ -46,7 +48,7 @@ if os.path.exists('results/evac.csv'):
 S['final'] = json.load(open('results/final.json'))
 M = group(rows('melton.csv')); S['melton'] = {t: dict(n=len(R), any_home=float((col(R, 'homes_ha') + col(R, 'shield_ha') > 0).mean()), burns_inside=float((col(R, 'first_inside') < 1e8).mean()), people=float(col(R, 'people_burnt').mean()), max=float(col(R, 'people_burnt').max())) for t, R in M.items()}
 json.dump(S, open('results/summary.json', 'w'), indent=1)
-json.dump({k: S[k] for k in ('ablation_outside', 'ablation_inside', 'walls_inside', 'walls_outside', 'change', 'sensitivity_inside', 'embers', 'evac', 'evac_weakest', 'final', 'melton') if k in S}, open('page/data/findings.json', 'w'), separators=(',', ':'), default=float)
+json.dump({k: S[k] for k in ('ablation_outside', 'ablation_inside', 'walls_inside', 'walls_outside', 'change', 'sensitivity_inside', 'embers', 'embers_all', 'evac', 'evac_weakest', 'final', 'melton') if k in S}, open('page/data/findings.json', 'w'), separators=(',', ':'), default=float)
 
 # the same charts as the page, as SVG for the README and the brief
 say = lambda n: f'{n:.1f}' if n < 1 else f'{n:.1f}'.rstrip('0').rstrip('.') if n < 10 else f'{n:,.0f}' if n < 1000 else f'{round(n, -1):,.0f}'
