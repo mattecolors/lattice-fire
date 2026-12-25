@@ -1,0 +1,38 @@
+[
+ {
+  "n": "1",
+  "people": "3,270",
+  "lo": "2,770",
+  "hi": "3,840",
+  "what": "worst fire found, timber homes",
+  "x": 1588.04,
+  "y": 498.173
+ },
+ {
+  "n": "2",
+  "people": "2,950",
+  "lo": "2,460",
+  "hi": "3,470",
+  "what": "worst of the random fires, timber homes",
+  "x": 2198.5,
+  "y": 1390.5
+ },
+ {
+  "n": "3",
+  "people": "2,640",
+  "lo": "2,270",
+  "hi": "3,030",
+  "what": "worst left after adding the ten walls",
+  "x": 1772.96,
+  "y": 522.245
+ },
+ {
+  "n": "4",
+  "people": "181",
+  "lo": "173",
+  "hi": "189",
+  "what": "worst found with fire-rated homes",
+  "x": 1481.5,
+  "y": 2208.5
+ }
+]
