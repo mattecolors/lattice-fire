@@ -73,7 +73,7 @@ One C core: fire arrival times on 50 m cells, published Australian grass and for
 * Homes inside a block are alike. Streets, traffic and people are averages over 800 m squares.
 * The search assumes timber homes, which is the bad case.
 * An early version ran every morning at the afternoon's peak temperature. That was found after the first held-out scoring, so all results were thrown away and rerun, with new held-out seeds. The history keeps both.
-* The pictures were checked in a software renderer and judged by a model, not a person. One real machine tried so far, a laptop-class AMD Radeon in Chrome, runs it at about 60 frames a second.
+* The pictures were checked in a software renderer and judged by a model, not a person. One real machine tried so far, an integrated AMD Radeon in Chrome, runs it at about 60 frames a second.
 
 ## Run it
 
